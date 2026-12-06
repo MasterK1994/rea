@@ -34,6 +34,7 @@ h2,
 h3 {
   line-height: 1.25;
   margin: 0 0 0.6em;
+  word-break: keep-all;
 }
 h2 {
   font-size: clamp(1.5rem, 3vw, 2.1rem);
