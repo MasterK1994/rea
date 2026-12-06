@@ -94,6 +94,7 @@ function setText(text) {
   });
   player.sentence = 0;
   player.word = -1;
+  if (settings.engine === "browser" && doc.text) ensureBrowserVoiceForLang();
   localStorage.setItem("sorigyeol.text", doc.text);
   render();
   updateProgress();
@@ -279,32 +280,46 @@ async function start(si) {
   }
 }
 
+const boundaryVoices = new Set();
+
 async function speakBrowser(chunk, token) {
   if (!browser.available)
     throw new Error("이 브라우저는 음성 합성을 지원하지 않습니다.");
   setState("playing");
   const { base, rel } = wordsIn(chunk);
+  const voice = currentBrowserVoice();
+  const voiceKey = voice?.voiceURI || "default";
   let heard = false;
-  const began = performance.now();
-  // Some voices (often cloud ones in Chrome) never send word boundaries; estimate instead.
+  let began = 0;
+  // Some voices (often cloud ones in Chrome) never send word boundaries; estimate for those.
+  // The clock starts at the utterance's real start (engines can lag seconds after speak()),
+  // and a voice that has sent boundaries once is trusted and never estimated again.
+  const charsPerSecond = doc.lang.startsWith("en") ? 15 : 12;
   const estimate = estimateWordTimes(
     chunk.text,
     rel,
-    chunk.text.length / (12 * settings.speed),
+    chunk.text.length / (charsPerSecond * settings.speed),
   );
   const timer = setInterval(() => {
-    if (heard || token !== player.session) return;
-    const idx = indexAtTime(estimate, (performance.now() - began) / 1000);
+    if (heard || !began || boundaryVoices.has(voiceKey)) return;
+    if (token !== player.session) return;
+    const elapsed = (performance.now() - began) / 1000;
+    if (elapsed < 0.8) return;
+    const idx = indexAtTime(estimate, elapsed);
     if (idx >= 0) highlightWord(base + idx);
   }, 100);
   try {
     return await browser.speak(chunk.text, {
-      voice: currentBrowserVoice(),
+      voice,
       rate: settings.speed,
       lang: doc.lang,
+      onStart: () => {
+        began = performance.now();
+      },
       onBoundary: (ci) => {
         if (token !== player.session) return;
         heard = true;
+        boundaryVoices.add(voiceKey);
         highlightWord(wordIndexAt(doc.words, chunk.start + ci));
       },
     });

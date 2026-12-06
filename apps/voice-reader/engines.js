@@ -43,7 +43,7 @@ export class BrowserEngine {
   }
 
   /** Speak `text`; resolves true when finished, false when cancelled. */
-  speak(text, { voice, rate, lang, onBoundary }) {
+  speak(text, { voice, rate, lang, onBoundary, onStart }) {
     return new Promise((resolve, reject) => {
       this.utterance = null;
       this.synth.cancel();
@@ -55,6 +55,7 @@ export class BrowserEngine {
         if (e.name === "word" || e.name === undefined)
           onBoundary?.(e.charIndex);
       };
+      u.onstart = () => onStart?.();
       u.onend = () => resolve(this.utterance === u);
       u.onerror = (e) => {
         if (e.error === "interrupted" || e.error === "canceled") resolve(false);
