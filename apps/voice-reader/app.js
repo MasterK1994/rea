@@ -36,6 +36,11 @@ const SAMPLE_TEXT = `읽는다는 것은 꼭 눈으로만 하는 일이 아니�
 좋은 낭독은 글자를 소리로 바꾸는 것 이상이다. 쉼표에서는 잠깐 숨을 고르고, 질문에서는 끝을 살짝 올리며, 중요한 낱말 앞에서는 한 박자 머문다. 사람의 목소리가 편안하게 들리는 까닭은 바로 이런 작은 리듬 때문이다.
 
 이 리더는 그 리듬을 최대한 살리려고 한다. 문장을 자연스러운 단위로 나누어 읽고, 앞뒤 문맥을 함께 넘겨 억양이 끊기지 않게 하며, 지금 읽는 낱말을 화면에 표시한다. 이제 편히 기대어 들어 보자.`;
+const SAMPLE_TEXT_EN = `Reading does not have to happen with your eyes alone. Long before printed books, people learned by listening, and a good storyteller could hold a whole room with nothing but the rise and fall of a voice.
+
+A natural reading is more than turning letters into sound. It pauses briefly at a comma, lifts slightly at the end of a question, and lingers for a beat before an important word. Those small rhythms are what make a human voice easy to follow.
+
+This reader tries to keep that rhythm. It reads in natural phrases, carries the surrounding context so the tone doesn't break, and highlights each word as it is spoken. So sit back, and listen.`;
 
 // ---------- settings ----------
 const settings = Object.assign(
@@ -820,6 +825,10 @@ function bindControls() {
   $("#sample-btn").addEventListener("click", () => {
     applyEditor();
     setText(SAMPLE_TEXT);
+  });
+  $("#sample-en-btn").addEventListener("click", () => {
+    applyEditor();
+    setText(SAMPLE_TEXT_EN);
   });
   $("#clear-btn").addEventListener("click", () => {
     setText("");
